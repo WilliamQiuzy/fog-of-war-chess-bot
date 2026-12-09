@@ -1,0 +1,4 @@
+line-length = 120
+target-version = "py312"
+# Fetched course files and third-party sources are never edited; analysis/ is an archive of one-off scripts.
+extend-exclude = ["starter", "third_party", "analysis"]

@@ -1,0 +1,5 @@
+# Runtime of the bot and of the tools around it.  The versions are the ones everything was run with
+# (Python 3.12); the arena's own image was Python 3.14 with torch 2.10 and the package check passed there too.
+chess==1.11.2
+numpy==2.5.5
+torch==2.9.1

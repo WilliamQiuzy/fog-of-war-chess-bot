@@ -1,0 +1,24 @@
+# Environments and caches
+.venv*/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.DS_Store
+
+# Fetched, never committed (tools/fetch_deps.py)
+/starter/
+/third_party/
+
+# Built on each machine
+sprint/search/build*/
+sprint/engine/build*/
+
+# Generated: packages, replays, datasets, training and match outputs
+/dist/
+/data/
+/runs/
+
+# Secrets (an arena team token must never enter the repository or a package)
+.env*
+*.token
