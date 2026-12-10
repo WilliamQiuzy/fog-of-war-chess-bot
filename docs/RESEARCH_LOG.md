@@ -25,8 +25,6 @@ This file records what was tried, what each attempt was measured against, and wh
 
 **Where the bot ended.** On 2026-12-09 11:51 arena version v16 was live with a team rating of 1877.8, 12th of 65. At 2026-12-10 00:00, still on v16, it stood at 1887.2, 11th of 65. The ladder closes on 2026-12-10.
 
-**Final standing: to be filled in.** (Placeholder: rating and place when the ladder closed.)
-
 **The goal that was not reached.** The target was a place in the top ten (set 2026-11-21) and then a rating above 2000 (set 2026-11-28). The closest the bot came was 10th of 63 at 1935.1 on 2026-11-28 09:45, which was the top of a swing: the same evening it read 1896.2 (11th), and v10's performance over 1142 games was 1895 ± 11. An independent review on 2026-12-03 put the requirement in numbers: holding 2000 needed 73.9% against the opponents of the day, and the bot scored 61.7%. Three ladder versions on 2026-11-20 and 2026-11-21 carried the bot from 1724 ± 39 (v2) through 1819 ± 38 (v7) to 1921 ± 36 (v9). Nothing shipped afterwards (v10 on 2026-11-22 to v16 on 2026-12-08) was measurably stronger than v9, while several teams above improved.
 
 **The findings that mattered most.**
