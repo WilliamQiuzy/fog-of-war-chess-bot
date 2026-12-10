@@ -8,6 +8,21 @@ a side that ends its own move with its king open to capture loses at once. The b
 positions the opponent might really be in, searches on those, and lets small networks and a chess engine
 advise it.
 
+## Demo
+
+The ladder bot playing itself, seen from White's side: the true position, what White sees, and what it
+believes about the pieces in the fog (a frame marks where an unseen piece really stands).
+
+![The bot as White: true position, view and belief](docs/demo/white.gif)
+
+The other side of the fog, from a second game: Black believes the piece that took on e4 is a bishop and
+White's queen is still at home. It was the queen, and three moves later Black's king is lost.
+
+![The bot as Black: true position, view and belief](docs/demo/black.gif)
+
+[`docs/DEMOS.md`](docs/DEMOS.md) explains how to read the pictures, what the two games show and how to
+record and draw your own (`tools/demo_record.py`, `tools/demo_render.py`).
+
 ## How the bot plays
 
 1. **Belief.** Up to 40,000 candidate positions ("particles") for the true board. Each observation removes
@@ -100,9 +115,9 @@ training of each model and the packaging.
 | `sprint/rl/` | The self-play reinforcement-learning experiment (closed) |
 | `sprint/tests/` | The test suite |
 | `models/` | Weights and tables of the ladder version, and of a candidate that never played |
-| `tools/` | Fetching the starter kit and Stockfish; packaging |
+| `tools/` | Fetching the starter kit and Stockfish; packaging; recording and drawing the demo games |
 | `analysis/` | Archive of the one-off scripts behind the numbers in the research log |
-| `docs/` | `METHOD.md`, `RESEARCH_LOG.md`, `REPRODUCE.md` |
+| `docs/` | `METHOD.md`, `RESEARCH_LOG.md`, `REPRODUCE.md`, `DEMOS.md` and the demo films |
 
 The Python package is called `sprint` because the bot began as a four-day sprint; the name stayed so that
 this tree matches the packages that played.
