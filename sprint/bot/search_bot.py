@@ -509,6 +509,8 @@ class SearchPlayer:
             self._repetition_penalty = self.engine.get_option("repetition_penalty")
         if engine_path is not None:
             self.adviser = self._start_adviser(engine_path)
+        self.waited: float | None = None  # seconds idle before our first turn; as Black, the other side's first move
+        self._idle_from = (time.monotonic(), time.process_time())  # start-up is over
 
     def _start_adviser(self, path: str) -> "EngineAdviser | None":
         """The engine adviser on ``path`` (a dead one if the engine will not start), or None if it cannot be made."""
@@ -577,6 +579,8 @@ class SearchPlayer:
             self._problem(f"opponent guess: {error!r}")
 
     def choose(self, clock: float) -> chess.Move:
+        if self.waited is None:  # our first turn: wall time since start-up less our own processor time
+            self.waited = max(0.0, time.monotonic() - self._idle_from[0] - (time.process_time() - self._idle_from[1]))
         started = time.perf_counter()
         legal = self.tracker.legal_moves()
         self._update_belief(clock)
@@ -628,6 +632,9 @@ class SearchPlayer:
             self.turn_key = trail_at(self.trail, self.tracker.current or "")
             entry = self.prepared.get(self.turn_key.hex())
             if entry is None:
+                return None
+            window = entry.get("wait")  # an entry for an opponent known by the time its first move took
+            if window is not None and not (self.waited is not None and window[0] <= self.waited <= window[1]):
                 return None
             self.prep = {}
             fens = entry.get("fens")
@@ -867,6 +874,8 @@ class SearchPlayer:
             line["prep"] = self.prep
         if self.turn_key is not None and self.moves <= KEY_MOVES:
             line["key"] = self.turn_key.hex()[:8]
+        if self.moves == 1 and self.waited is not None:
+            line["wait"] = round(self.waited, 3)
         line.update(n=self.moves, sent=move.uci(), clock=round(clock, 2), budget=round(budget, 3),
                     fallbacks=self.fallbacks, rss=peak_memory_mib(), **self._report_extras())
         self.log.write(json.dumps(line, separators=(",", ":")) + "\n")

@@ -132,3 +132,45 @@ def test_a_stored_move_that_is_not_legal_is_ignored(tmp_path: Path, monkeypatch:
     assert move in referee.fow_moves(board) and move.uci() != "e7e2"
     line = _lines(log)[0]
     assert line["prep"] == {} and line["fallbacks"] == 0  # the entry was found, and nothing of it was used
+
+
+def test_an_entry_with_a_wait_window_needs_the_first_move_to_have_taken_that_long(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Black is idle while White makes its first move: an entry may ask for that time to lie in a window."""
+    _, view = _black_after("d2d4")
+    first = trail_at(trail_start(chess.BLACK), view)
+    table = tmp_path / "prepared.json"
+    table.write_text(json.dumps({first.hex(): {"move": "g8h6", "wait": [0.15, 0.60]}}))
+    played = {}
+    for waited in (0.30, 0.01, 3.0):
+        log = io.StringIO()
+        player = _player(monkeypatch, table, log)
+        player.observe(referee.observation(referee.FowBoard(), chess.BLACK))
+        player.observe(view)
+        player.waited = waited  # as if the other side's first move had taken this long
+        played[waited] = player.choose(60.0).uci()
+        line = _lines(log)[0]
+        assert line["wait"] == waited and ("prep" in line) == (waited == 0.30)
+    assert played[0.30] == "g8h6" and played[0.01] != "g8h6" and played[3.0] != "g8h6"
+
+
+def test_the_wait_is_the_idle_time_before_the_first_turn_and_is_logged_once(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    import time
+
+    log = io.StringIO()
+    player = _player(monkeypatch, tmp_path / "absent.json", log)
+    board, view = _black_after("d2d4")
+    player.observe(referee.observation(referee.FowBoard(), chess.BLACK))
+    time.sleep(0.3)  # the other side thinks; we use no processor time
+    player.observe(view)
+    move = player.choose(60.0)
+    assert 0.25 <= player.waited < 5.0
+    player.record(move)
+    board.push(move)
+    player.observe(referee.observation(board, chess.BLACK))
+    board.push(chess.Move.from_uci("a2a3"))
+    player.observe(referee.observation(board, chess.BLACK))
+    player.choose(60.0)
+    lines = _lines(log)
+    assert lines[0]["wait"] == round(player.waited, 3) and "wait" not in lines[1]
