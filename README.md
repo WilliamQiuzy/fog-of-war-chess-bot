@@ -4,12 +4,9 @@ A bot for Fog-of-War chess, written for the bot ladder of MIT 6.7980 in autumn 2
 the record of how it was built and of what did not work. [中文说明](README.zh-CN.md)
 
 In Fog-of-War chess a player sees only the squares its own pieces can move to. Nobody is told of a check;
-a side that ends its own move with its king open to capture loses at once. The bot keeps a weighted set of positions the opponent might really
-be in, searches on those, and lets small networks and a chess engine advise it.
-
-**Standing.** Team "Preface": rating 1887, 11th of 65 teams on 2026-12-10 00:00 UTC, with the ladder
-still open (the leader was at 2188). The goal of the last weeks, a rating of 2000, was not reached.
-<!-- Final standing: fill in when the ladder has closed. -->
+a side that ends its own move with its king open to capture loses at once. The bot keeps a weighted set of
+positions the opponent might really be in, searches on those, and lets small networks and a chess engine
+advise it.
 
 ## How the bot plays
 
@@ -30,22 +27,10 @@ still open (the leader was at 2188). The goal of the last weeks, a rating of 200
 
 `docs/METHOD.md` explains each part and names the code behind it.
 
-## Results
+## What is in the record
 
-Performance rating of each version from its own ladder games (K = 8, so the displayed team rating lags):
-
-| Version | Live from (UTC) | Main change | Ladder games | Performance |
-|---|---|---|---|---|
-| v2 | 2026-11-20 | network priors + search | 108 | 1724 ± 39 |
-| v7 | 2026-11-20 | evaluation fitted on ladder games, risk-averse choice, pruning | 116 | 1819 ± 38 |
-| v9 | 2026-11-21 | learned opponent model in the belief | 130 | 1921 ± 36 |
-| v12 | 2026-12-04 | Stockfish as adviser on the belief | 300 | 1857 |
-| v13 | 2026-12-06 | new set-up as Black | 130 | 1851 |
-| v14 | 2026-12-07 | queen guard, knights before the d-pawn | 100 | 1858 |
-| v16 | 2026-12-08 | prepared lines, 1.d4 as White | 100 | 1848 |
-
-The versions from v12 on cannot be told apart on the ladder, while the field around them kept improving.
-`docs/RESEARCH_LOG.md` has every version, the local evidence each was shipped on, and the directions
+The bot went through sixteen arena versions between 2026-11-20 and 2026-12-08. `docs/RESEARCH_LOG.md`
+has every version, the local evidence each was shipped on, how it was read afterwards, and the directions
 that were closed.
 
 What the work showed, in short:
@@ -128,8 +113,8 @@ this tree matches the packages that played.
   (two cores, 4 GiB, no GPU) and the habits of its teams in autumn 2026. Nothing here was tested elsewhere.
 - The models were fitted on game records from the course arena's public API. Those records are not in
   this repository; the fetcher only works while that API does.
-- Ratings come from a live ladder with a moving field. The error bars are one standard error on a
-  performance rating and say nothing about how the field changed between versions.
+- Results on a live ladder come from a moving field: what a version scored says as much about the
+  opponents of that week as about the version.
 
 ## Licence and credits
 
