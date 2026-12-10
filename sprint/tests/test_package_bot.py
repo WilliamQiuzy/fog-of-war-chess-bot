@@ -362,7 +362,17 @@ def test_a_prepared_table_travels_beside_the_bot_that_reads_it(tmp_path: Path, c
 
 
 def test_a_prepared_table_that_is_no_table_is_refused(tmp_path: Path, checkpoint: Path) -> None:
-    for text in ("[1, 2]", "{not json", json.dumps({"00": "e2e4"})):
+    key = "00" * 16
+    bad = ["[1, 2]", "{not json", json.dumps({key: "e2e4"}),
+           json.dumps({"00": {"move": "e2e4"}}),  # a key that is no 32 hex digits
+           json.dumps({key: {"move": "e2"}}),  # no move
+           json.dumps({key: {"move": "e2e4", "wait": [0.6, 0.15]}}),  # a window the wrong way round
+           json.dumps({key: {"move": "e2e4", "wait": [0.1]}}),
+           json.dumps({key: {"fens": "8/8/8/8/8/8/8/8 w - - 0 1"}}),  # positions must be a list
+           json.dumps({key: {"fens": []}}),
+           json.dumps({key: {}}),  # an entry that says nothing
+           '{"%s": {"move": "e2e4"}, "%s": {"move": "d2d4"}}' % (key, key)]  # the same key twice
+    for text in bad:
         table = tmp_path / "lines.json"
         table.write_text(text)
         with pytest.raises(ValueError, match="prepared"):
@@ -370,3 +380,12 @@ def test_a_prepared_table_that_is_no_table_is_refused(tmp_path: Path, checkpoint
     table.write_text(json.dumps({"00" * 16: {"move": "e2e4"}}))
     with pytest.raises(ValueError, match="hybrid"):
         build(checkpoint, tmp_path / "bot.zip", kind="net", prepared=table)
+    with pytest.raises(ValueError, match="prepared"):
+        build(checkpoint, tmp_path / "bot.zip", kind="hybrid", prepared=tmp_path / "absent.json")
+
+
+def test_the_shipped_tables_are_tables() -> None:
+    from sprint.box.package_bot import REPO, prepared_table
+
+    for name in ("models/v16/prepared.json", "models/v17-candidate/prepared.json"):
+        assert prepared_table(REPO / name) == (REPO / name).read_bytes()

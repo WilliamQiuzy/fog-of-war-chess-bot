@@ -32,6 +32,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+import chess
 import torch
 
 REPO = Path(__file__).resolve().parents[2]
@@ -148,15 +149,55 @@ def slim_checkpoint(checkpoint: Path) -> bytes:
     return buffer.getvalue()
 
 
+def _table_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """A JSON object as a dict, refusing a name given twice (the reader would silently keep the last)."""
+    table = dict(pairs)
+    if len(table) != len(pairs):
+        raise ValueError("a key occurs twice")
+    return table
+
+
+def _entry_fault(entry: object) -> str | None:
+    """What is wrong with one entry of a prepared table, or None: the bot ignores a faulty one without a word."""
+    if not isinstance(entry, dict):
+        return "is no object"
+    move, fens, wait = entry.get("move"), entry.get("fens"), entry.get("wait")
+    if move is None and fens is None:
+        return "names neither a move nor positions"
+    if move is not None:
+        try:
+            chess.Move.from_uci(move)
+        except (ValueError, TypeError):
+            return f"has no move in {move!r}"
+    if fens is not None and not (isinstance(fens, list) and fens and all(isinstance(fen, str) for fen in fens)):
+        return "must give its positions as a list of FENs"
+    if wait is not None:
+        numbers = isinstance(wait, list) and len(wait) == 2 and all(
+            isinstance(bound, (int, float)) and not isinstance(bound, bool) for bound in wait)
+        if not numbers or not 0.0 <= wait[0] <= wait[1]:
+            return f"has no window [low, high] in {wait!r}"
+    return None
+
+
 def prepared_table(path: Path) -> bytes:
-    """The file's bytes, once it is seen to be a table: a JSON object whose values are objects."""
-    data = path.read_bytes()
+    """The file's bytes, once it is seen to be a table the bot can use (sprint.bot.search_bot).
+
+    Keys are 32 hex digits (a 16-byte trail hash), none twice; an entry names a move in UCI, a list of
+    positions, or both, and may carry a ``wait`` window of two rising numbers.
+    """
     try:
-        table = json.loads(data)
-    except ValueError as error:
+        data = path.read_bytes()
+        table = json.loads(data, object_pairs_hook=_table_pairs)
+    except (OSError, ValueError) as error:
         raise ValueError(f"{path} is no prepared table: {error}") from error
-    if not isinstance(table, dict) or not all(isinstance(entry, dict) for entry in table.values()):
+    if not isinstance(table, dict):
         raise ValueError(f"{path} is no prepared table: it must map keys to entries")
+    for key, entry in table.items():
+        if len(key) != 32 or any(digit not in "0123456789abcdef" for digit in key):
+            raise ValueError(f"{path} is no prepared table: the key {key!r} is not 32 hex digits")
+        fault = _entry_fault(entry)
+        if fault is not None:
+            raise ValueError(f"{path} is no prepared table: the entry at {key} {fault}")
     return data
 
 

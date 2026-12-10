@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import http.client
 import io
 import sys
 import urllib.request
@@ -69,8 +70,8 @@ def read_source(item: Download, local: Path | None) -> bytes:
         try:
             with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as response:  # noqa: S310 - fixed https URLs
                 data = response.read(MAX_BYTES + 1)
-        except OSError as error:
-            raise FetchError(f"cannot download {item.url}: {error}") from error
+        except (OSError, http.client.HTTPException) as error:  # the second: a connection that drops mid-transfer
+            raise FetchError(f"cannot download {item.url}: {error!r}") from error
         origin = item.url
     if len(data) > MAX_BYTES:
         raise FetchError(f"{origin} is larger than {MAX_BYTES} bytes")
@@ -80,12 +81,14 @@ def read_source(item: Download, local: Path | None) -> bytes:
     return data
 
 
-def safe_members(archive: zipfile.ZipFile) -> list[zipfile.ZipInfo]:
-    """The archive's files, refused as a whole if any would land outside the folder it is unpacked into."""
+def safe_members(archive: zipfile.ZipFile, folder: Path) -> list[zipfile.ZipInfo]:
+    """The archive's files, refused as a whole if any would land outside ``folder``, where it is unpacked."""
     members = [info for info in archive.infolist() if not info.is_dir()]
+    base = folder.resolve()
     for info in members:
         parts = Path(info.filename).parts
-        if Path(info.filename).is_absolute() or ".." in parts or not parts:
+        inside = base in (base / info.filename).resolve().parents
+        if Path(info.filename).is_absolute() or ".." in parts or not parts or not inside:
             raise FetchError(f"unsafe path in archive: {info.filename!r}")
     return members
 
@@ -96,7 +99,7 @@ def fetch_starter(repo: Path, local: Path | None) -> list[Path]:
     folder = repo / STARTER.target
     written = []
     with zipfile.ZipFile(io.BytesIO(data)) as archive:
-        for info in safe_members(archive):
+        for info in safe_members(archive, folder):
             path = folder / info.filename
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(archive.read(info))

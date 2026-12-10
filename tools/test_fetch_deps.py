@@ -88,6 +88,26 @@ def test_local_copies_go_with_one_target_only(tmp_path: Path) -> None:
         fetch_deps.main(["starter", "--net-file", str(tmp_path / "x.nnue")])
 
 
+def test_a_connection_that_drops_is_an_error_message_not_a_traceback(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture) -> None:
+    import http.client
+
+    def dropped(*_args: object, **_kwargs: object) -> None:
+        raise http.client.IncompleteRead(b"half")
+
+    monkeypatch.setattr(fetch_deps.urllib.request, "urlopen", dropped)
+    assert fetch_deps.main(["starter", "--repo", str(tmp_path / "repo")]) == 1
+    assert "cannot download" in capsys.readouterr().err
+
+
+def test_an_unsafe_member_after_safe_ones_stops_the_whole_archive(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    data = _zip({"referee.py": b"rules\n", "/etc/absolute.py": b"x\n"})
+    _pinned(monkeypatch, "STARTER", data)
+    with pytest.raises(fetch_deps.FetchError, match="unsafe path"):
+        fetch_deps.fetch_starter(tmp_path / "repo", _write(tmp_path / "bad.zip", data))
+    assert not (tmp_path / "repo").exists()  # nothing was written, not even the safe file
+
+
 def _write(path: Path, data: bytes) -> Path:
     path.write_bytes(data)
     return path

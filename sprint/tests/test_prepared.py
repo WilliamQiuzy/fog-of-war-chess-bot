@@ -97,26 +97,48 @@ def test_a_stored_move_is_played_and_the_next_one_needs_the_same_game(
 
 def test_another_game_leaves_the_table_and_the_bot_plays_its_own_move(
         tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The stored game goes 1.d4 Nh6 2.a3; in this one White takes the knight, and the second entry is not reached."""
+    board, view = _black_after("d2d4")
+    first = trail_at(trail_start(chess.BLACK), view)
+    stored = referee.FowBoard()
+    for uci in ("d2d4", "g8h6", "a2a3"):
+        stored.push(chess.Move.from_uci(uci))
+    second = trail_at(trail_after(first, "g8h6"), referee.observation(stored, chess.BLACK))
+    table = tmp_path / "prepared.json"
+    table.write_text(json.dumps({first.hex(): {"move": "g8h6"}, second.hex(): {"move": "a7a6"}}))
+    log = io.StringIO()
+    player = _player(monkeypatch, table, log)
+    player.observe(referee.observation(referee.FowBoard(), chess.BLACK))
+    player.observe(view)
+    move = player.choose(60.0)
+    assert move.uci() == "g8h6"
+    player.record(move)
+    board.push(move)
+    player.observe(referee.observation(board, chess.BLACK))
+    board.push(chess.Move.from_uci("c1h6"))  # not the stored reply, and Black sees it
+    assert referee.observation(board, chess.BLACK) != referee.observation(stored, chess.BLACK)
+    player.observe(referee.observation(board, chess.BLACK))
+    again = player.choose(60.0)
+    assert again in referee.fow_moves(board)
+    lines = _lines(log)
+    assert lines[0]["prep"] == {"move": "g8h6"} and "prep" not in lines[1]
+    assert lines[1]["key"] != second.hex()[:8]
+
+
+def test_the_same_views_reach_the_table_whatever_the_unseen_moves_were(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The key is made of what we saw: Black sees the same after 1.e4 as after 1.d4, so both reach the first entry."""
     _, stored_view = _black_after("d2d4")
+    board, view = _black_after("e2e4")
+    assert view == stored_view
     first = trail_at(trail_start(chess.BLACK), stored_view)
     table = tmp_path / "prepared.json"
     table.write_text(json.dumps({first.hex(): {"move": "g8h6"}}))
     log = io.StringIO()
     player = _player(monkeypatch, table, log)
-    board = referee.FowBoard()
-    player.observe(referee.observation(board, chess.BLACK))
-    board.push(chess.Move.from_uci("e2e4"))  # Black sees the same after any first move of White's
-    player.observe(referee.observation(board, chess.BLACK))
-    assert referee.observation(board, chess.BLACK) == stored_view
-    player.record(player.choose(60.0))
-    # The table held the first turn; the second is a turn it has never seen.
-    board.push(chess.Move.from_uci("g8h6"))
-    player.observe(referee.observation(board, chess.BLACK))
-    board.push(chess.Move.from_uci("a2a3"))
-    player.observe(referee.observation(board, chess.BLACK))
-    move = player.choose(60.0)
-    assert move in referee.fow_moves(board)
-    assert "prep" not in _lines(log)[1]
+    player.observe(referee.observation(referee.FowBoard(), chess.BLACK))
+    player.observe(view)
+    assert player.choose(60.0).uci() == "g8h6" and _lines(log)[0]["prep"] == {"move": "g8h6"}
 
 
 def test_a_stored_move_that_is_not_legal_is_ignored(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -151,7 +173,7 @@ def test_an_entry_with_a_wait_window_needs_the_first_move_to_have_taken_that_lon
         played[waited] = player.choose(60.0).uci()
         line = _lines(log)[0]
         assert line["wait"] == waited and ("prep" in line) == (waited == 0.30)
-    assert played[0.30] == "g8h6" and played[0.01] != "g8h6" and played[3.0] != "g8h6"
+    assert played[0.30] == "g8h6"
 
 
 def test_the_wait_is_the_idle_time_before_the_first_turn_and_is_logged_once(
@@ -174,3 +196,9 @@ def test_the_wait_is_the_idle_time_before_the_first_turn_and_is_logged_once(
     player.choose(60.0)
     lines = _lines(log)
     assert lines[0]["wait"] == round(player.waited, 3) and "wait" not in lines[1]
+
+
+def test_the_packager_puts_the_table_where_the_bot_looks_for_it() -> None:
+    from sprint.box import package_bot
+
+    assert package_bot.REPO / package_bot.PREPARED_FILE == search_bot.PREPARED_FILE

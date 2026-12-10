@@ -1,11 +1,16 @@
 #!/usr/bin/env bash
-# Builds the bot that played on the ladder as version 16 from this tree and the files in models/v16.
+# Packages ladder version 16 from this tree and the files in models/v16: the same options, models and
+# table as the bot that played (docs/REPRODUCE.md says which entries of the ZIP differ from it, and why).
 #   tools/package_v16.sh [OUT.zip] [extra arguments for sprint.box.package_bot, e.g. --check]
+# A relative OUT is taken from the repository root.
 # Needs: starter/ and third_party/stockfish-16/ (python tools/fetch_deps.py all) and the packages in requirements.txt.
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
-OUT="${1:-dist/preface-v16.zip}"
-shift || true
+OUT=dist/preface-v16.zip
+if [ $# -gt 0 ] && [ "${1#--}" = "$1" ]; then  # a first argument that is no option names the output
+  OUT="$1"
+  shift
+fi
 MODELS=models/v16
 ENGINE=third_party/stockfish-16
 exec "${PYTHON:-python3}" -m sprint.box.package_bot --kind hybrid --out "$OUT" \
