@@ -8,7 +8,8 @@ This file records what was tried, what each attempt was measured against, and wh
 
 - **Times** are UTC, dates ISO. The ladder's time control is 180 s + 2 s a move on 2 physical cores (4 hardware threads), 4 GiB, no GPU, no network; a bot is frozen while the opponent moves. Ratings are Elo with K = 8.
 - **Scores** are points over games. "±" is one standard error unless said otherwise; "(a..b)" is a 95% interval from resampling games.
-- **Performance** is the rating at which a version's observed score equals the expected score against its opponents' ratings at the time of the reading. The field got stronger over the period, so performances read on different days are not exactly on one scale.
+- **Elo differences between ladder versions** compare each version's score with the score expected against its opponents' ratings at the time of the reading. The field got stronger over the period, so readings taken on different days are not exactly on one scale.
+- **Opponent strength.** Where results are split by the opponents' ladder rating, the bands are named in order (lowest to top) and "strong teams" means the upper bands of the day; the numbers themselves are left out of this record, as are ratings and places on the ladder.
 - **Names.** Arena versions are v2 ... v16. Local candidates are c2 ... c7b. Evaluation fits are `eval-vN`, opponent networks `opp-x`. Names in code font such as `aversion` are options of the search (see METHOD.md).
 - **Mark**: a pass or fail threshold written down before the experiment ran.
 - **Level material**: neither side ahead. **First a piece up**: a material lead of 3 or more that still stands two plies later. **Walk-in**: a man moved onto a square attacked by a man the mover does not see.
@@ -23,41 +24,41 @@ This file records what was tried, what each attempt was measured against, and wh
 
 ## 1. Summary
 
-**Where the bot ended.** On 2026-12-09 11:51 arena version v16 was live with a team rating of 1877.8, 12th of 65. At 2026-12-10 00:00, still on v16, it stood at 1887.2, 11th of 65. The ladder closes on 2026-12-10.
+**Where the bot ended.** Arena version v16 was live when the work was frozen on 2026-12-09, and stayed live. The ladder closes on 2026-12-10.
 
-**The goal that was not reached.** The target was a place in the top ten (set 2026-11-21) and then a rating above 2000 (set 2026-11-28). The closest the bot came was 10th of 63 at 1935.1 on 2026-11-28 09:45, which was the top of a swing: the same evening it read 1896.2 (11th), and v10's performance over 1142 games was 1895 ± 11. An independent review on 2026-12-03 put the requirement in numbers: holding 2000 needed 73.9% against the opponents of the day, and the bot scored 61.7%. Three ladder versions on 2026-11-20 and 2026-11-21 carried the bot from 1724 ± 39 (v2) through 1819 ± 38 (v7) to 1921 ± 36 (v9). Nothing shipped afterwards (v10 on 2026-11-22 to v16 on 2026-12-08) was measurably stronger than v9, while several teams above improved.
+**What the ladder showed.** Two steps on the ladder were clear, both on 2026-11-20 and 2026-11-21: v7 played about 95 Elo above v2, and v9 about 100 above v7. Nothing shipped afterwards (v10 on 2026-11-22 to v16 on 2026-12-08) was measurably stronger than v9, while several other teams improved. The project's own target was not reached: an independent review on 2026-12-03 put it in numbers as a score of 73.9% against the opponents of the day, and the bot scored 61.7%.
 
 **The findings that mattered most.**
 
 1. **Games are decided by the first piece, and it is lost to men the mover does not see.** In v9's first 130 ladder games the bot scored 62 of 64 when it was first a piece up and 4 of 38 when the opponent was. The king capture that ends a game is a late symptom. More thinking time, more depth and bigger networks measured as nothing (section 4.4); the limit is what the belief holds, not what the search reaches.
 2. **The large gains came early and from fitting to the fog game itself.** An evaluation fitted to ladder game results (72.8% of 151 against the then-live bot) and a learned model of the opponent's unseen moves were the two big steps. After them every candidate was worth a few percent at most, below what the test beds could resolve.
-3. **Local gains did not transfer, and the truth ruler says why.** The Stockfish adviser (v12) met both of its match marks (56.2% ± 1.3% of 1200 against v10, +5.9 ± 1.7 points against the sparring partner) and cut the bot's own regret on the ladder from 3.77% to 2.95% a move. The opponents' regret against us fell by as much, so the net moved by +0.04% (−0.18..+0.24) and the ladder performance did not move (1857 against 1877). About 45% of all regret in this game is never collected by the other side. The ladder pays for the net, not for a side's own accuracy.
-4. **The gap to the top is knowledge, not caution.** Every cautious term made the bot safer per move and no better in games. The leading team, Greek Gift, takes more of the captures it should take (78% of must-takes) and steps on fewer hidden mines than anyone; conversion of a lead simply follows the difference in strength. No rule on top of our present belief supplies what it knows.
+3. **Local gains did not transfer, and the truth ruler says why.** The Stockfish adviser (v12) met both of its match marks (56.2% ± 1.3% of 1200 against v10, +5.9 ± 1.7 points against the sparring partner) and cut the bot's own regret on the ladder from 3.77% to 2.95% a move. The opponents' regret against us fell by as much, so the net moved by +0.04% (−0.18..+0.24) and the ladder showed no difference (v12 − v11 = −20 Elo, −76..+31). About 45% of all regret in this game is never collected by the other side. The ladder pays for the net, not for a side's own accuracy.
+4. **The gap to the top is knowledge, not caution.** Every cautious term made the bot safer per move and no better in games. The strongest team, Greek Gift, takes more of the captures it should take (78% of must-takes) and steps on fewer hidden mines than anyone; conversion of a lead simply follows the difference in strength. No rule on top of our present belief supplies what it knows.
 5. **Much of the work was measurement.** Small local matches, shared seeds, repeated games, overlapping test sets and judges that shared a candidate's blind spot each produced at least one wrong conclusion (sections 5.6, 5.7 and 6).
 
 ## 2. Version history
 
-Performances of v2, v7 and v9 are with one standard error; later ones with 95% resampling intervals. Version v1 was a network-only package that was validated and never activated.
+Elo differences among v2, v7 and v9 are with one standard error; later ones with 95% resampling intervals. Version v1 was a network-only package that was validated and never activated.
 
 | Arena version | Live from (UTC) | What changed | Local evidence before shipping | Ladder reading | Verdict |
 |---|---|---|---|---|---|
-| v2 | 2026-11-20 01:55 | First search bot: particle belief, alpha-beta inside each particle, priors from a 128×10 observation network ("hybrid") | 58.1% of 400 against the same bot with a smaller network; 59.3% ± 6.8% of 200 against Misty; 16–0 and 11–0 against two language-model opponents (Claude, GPT) | 108 games, 63.5 points, performance 1724 ± 39 | Local results overstated it |
+| v2 | 2026-11-20 01:55 | First search bot: particle belief, alpha-beta inside each particle, priors from a 128×10 observation network ("hybrid") | 58.1% of 400 against the same bot with a smaller network; 59.3% ± 6.8% of 200 against Misty; 16–0 and 11–0 against two language-model opponents (Claude, GPT) | 108 games, 63.5 points | Local results overstated it |
 | v3–v6 | never activated | v3: dry run. v4 = c4: risk head, `eval-v1`, risk options. v5: same play, faster build. v6 = c6: c4 + risk-averse aggregation, transposition table and pruning | c4: 72.5% of 213 against v2 (65.6% of 400 once paired book openings were used), 72.0% against Misty. c6: 64.6% of 400 against c4, 73.6% of 400 against v2, 78.8% of 200 against Misty | — | Validated only |
-| v7 | 2026-11-20 15:31 | c6 + hand-written opponent model in the belief, 40000 particles, time plan | 56.2% of 400 against c6; 74.1% of 303 against v2 (c6: 73.6%); 79.5% of 200 against Misty (c6: 78.8%) | 116 games, 71 points, 1819 ± 38 | A step, almost all of it c4/c6 content |
+| v7 | 2026-11-20 15:31 | c6 + hand-written opponent model in the belief, 40000 particles, time plan | 56.2% of 400 against c6; 74.1% of 303 against v2 (c6: 73.6%); 79.5% of 200 against Misty (c6: 78.8%) | 116 games, 71 points; +95 ± 54 Elo against v2 | A step, almost all of it c4/c6 content |
 | v8 | uploaded 2026-11-20, never activated | v7 + `eval-v4`, `unaware=0.3`, `aversion=3`, `deepen_fraction=0.15` | 54.5% of 400 (90+1) and 57.8% of 200 (180+2) against v7; 79.1% of 400 against v2 | — | Superseded by v9 |
-| v9 | 2026-11-21 03:07 | v8 + learned opponent model (`opp-a`) | 62.4% of 440 against v7; 52.4% of 441 against v8 (49.2% of 240 in the clean 180+2 run); 85.4% of 400 against v2; 86.6% of 400 against the policy-only bot; 79.0% of 200 against Misty | 130 games, 86.5 points, 1921 ± 36; at retirement 187 games, 122 points, 1921 ± 29 | Largest measured step on the ladder |
-| v10 | 2026-11-22 06:08 | v9 without the network's square prior in the particle weights | Ladder-replay judge passed out of sample (238 games); 53.8% ± 2.6% of 300 against v9 | 287 games: 1907 ± 23 (v9 by the same ratings 1929 ± 29; difference −22 ± 37). 1142 games: 1895 ± 11. 1,492 games in all, 60.4% | = v9 |
-| v11 | 2026-12-01 01:31 | v10 + a fixed Black set-up ("slav") | A null: Black with the set-up 52.2%, without 54.2%, difference −1.9% ± 3.2% (600 pairs, error clustered by opening line) | 402 games, 60.7%; Black 56.8% of 139 against v10's 57–58%; performance 1877 (1841..1917) | = v10; the set-up later proved exploitable (v13) |
-| v12 | 2026-12-04 04:33 | v11 + Stockfish 16 as adviser on the belief | Offline mark missed; both match marks met: +5.9 ± 1.7 points against the sparring partner, 56.2% ± 1.3% of 1200 against v10 | 300 games, 59.5%, performance 1857 (1815..1902); v12 − v11 = −20 (−76..+31) | = v11 |
-| v13 | 2026-12-06 18:14 | Black set-up "triangle" (no bishop to f5) | No match (a mirror cannot see the hole). Scripted openings: "slav" a piece down in 4 of 5 trap lines, "triangle" in none of 12 | 124 games, 62.9%, performance 1851 (1795..1914); as Black 0 of 62 a piece down at ply 16 (v12: 13 of 150) | The fix works; = v12 |
-| v14 | 2026-12-07 17:57 | Two opening rules for White: queen guard for the adviser, knight before the d-pawn | Replays on the ladder clock only | 100 games, 60.0%, performance 1858 (1791..1930) | = v13 |
+| v9 | 2026-11-21 03:07 | v8 + learned opponent model (`opp-a`) | 62.4% of 440 against v7; 52.4% of 441 against v8 (49.2% of 240 in the clean 180+2 run); 85.4% of 400 against v2; 86.6% of 400 against the policy-only bot; 79.0% of 200 against Misty | 130 games, 86.5 points; +102 ± 52 Elo against v7; at retirement 187 games, 122 points | Largest measured step on the ladder |
+| v10 | 2026-11-22 06:08 | v9 without the network's square prior in the particle weights | Ladder-replay judge passed out of sample (238 games); 53.8% ± 2.6% of 300 against v9 | 287 games: −22 ± 37 Elo against v9 read by the same ratings. 1,492 games in all, 60.4% | = v9 |
+| v11 | 2026-12-01 01:31 | v10 + a fixed Black set-up ("slav") | A null: Black with the set-up 52.2%, without 54.2%, difference −1.9% ± 3.2% (600 pairs, error clustered by opening line) | 402 games, 60.7%; Black 56.8% of 139 against v10's 57–58% | = v10; the set-up later proved exploitable (v13) |
+| v12 | 2026-12-04 04:33 | v11 + Stockfish 16 as adviser on the belief | Offline mark missed; both match marks met: +5.9 ± 1.7 points against the sparring partner, 56.2% ± 1.3% of 1200 against v10 | 300 games, 59.5%; v12 − v11 = −20 Elo (−76..+31) | = v11 |
+| v13 | 2026-12-06 18:14 | Black set-up "triangle" (no bishop to f5) | No match (a mirror cannot see the hole). Scripted openings: "slav" a piece down in 4 of 5 trap lines, "triangle" in none of 12 | 124 games, 62.9%; as Black 0 of 62 a piece down at ply 16 (v12: 13 of 150) | The fix works; = v12 |
+| v14 | 2026-12-07 17:57 | Two opening rules for White: queen guard for the adviser, knight before the d-pawn | Replays on the ladder clock only | 100 games, 60.0% | = v13 |
 | v15 | 2026-12-08 18:38 | v14 + a table of prepared lines against Knight Vision (53 entries) | Replays; of 474 archived games only the 7 against Knight Vision reach an entry | 8 games (7 wins, 1 draw), none against Knight Vision | Replaced after 77 minutes |
-| v16 | 2026-12-08 19:55 | v15 + 143 table moves for White: 1.d4 in every game and a line Knight Vision repeats | Two archived wins replayed move for move | 100 games, 63.5%, performance 1848; against Knight Vision 2 of 2 as White (both the stored game) and 0 of 2 as Black; other White games 29.5 of 48 against 31.9 expected | = v14; live when the work was frozen |
+| v16 | 2026-12-08 19:55 | v15 + 143 table moves for White: 1.d4 in every game and a line Knight Vision repeats | Two archived wins replayed move for move | 100 games, 63.5%; against Knight Vision 2 of 2 as White (both the stored game) and 0 of 2 as Black; other White games 29.5 of 48 against 31.9 expected | = v14; live when the work was frozen |
 | v17 candidate | never uploaded | v16 or v15 + recognising Knight Vision as Black by its first-move time, then a stored line | Stored game end to end through the starter referee: 43 of 43 moves from the table, won in 87 plies; controls correct | — | Built and tested locally, never played |
 
 Notes.
 
-- **v12 to v16 were indistinguishable on the ladder**: performances 1857, 1851, 1858 and 1848 (v15 had 8 games), all inside each other's intervals and not distinguishable from v11's 1877.
+- **v12 to v16 were indistinguishable on the ladder**: the readings of v12, v13, v14 and v16 lie inside each other's intervals (v15 had 8 games) and are not distinguishable from v11's.
 - Two local candidates reused version numbers and were never uploaded: a "v10" with a distilled opponent network (48.6% of 173 against v9) and a "v12" with the evaluation net of section 4.9.
 - Ladder pace was 7–10 games an hour in November (about 170 a day) and about 4.5 an hour in the last days. At the November pace an A/B on the ladder needed about two days an arm for ±30 Elo.
 
@@ -75,14 +76,14 @@ Notes.
 | Hand-written opponent model in the belief | Mean log weight of the true position −5.73 → −5.35 against strong teams; 56.2% of 400 in the mirror, level against v2 and Misty | v7 (replaced in v9) |
 | `unaware=0.3` (the opponent may not have noticed an unseen move) | 56.1% of 400 against v7 (0.6: 50.5%); against the sparring partner, turning it off scores 32.7% ± 1.8 where the baseline has 37.6% ± 1.3 | v9 |
 | Starting a third ply in thick fog (`deepen_fraction`) | In a replayed ladder loss depth 2 plays a queen blunder that depth 3 refuses; part of v8 (57.8% of 200 against v7) | v9 |
-| **Learned opponent model** (`opp-a`: P(move given full position), fitted to ladder games) | Unseen moves of teams rated 1850+: uniform 2.721 nats, hand-written 2.524, network 1.95–1.97. In the belief (600 ladder games against 15 strong teams): mean log weight of the truth −5.29 → −4.12, truth lost 5.2% → 1.6%. Avoidable piece losses in strong teams' seats 14.1 → 10.9 per 1000 level moves. About +25 Elo over v8 locally | v9 |
+| **Learned opponent model** (`opp-a`: P(move given full position), fitted to ladder games) | Unseen moves of strong teams: uniform 2.721 nats, hand-written 2.524, network 1.95–1.97. In the belief (600 ladder games against 15 strong teams): mean log weight of the truth −5.29 → −4.12, truth lost 5.2% → 1.6%. Avoidable piece losses in strong teams' seats 14.1 → 10.9 per 1000 level moves. About +25 Elo over v8 locally | v9 |
 | Removing the square prior from particle weights | Level-material pieces lost 113 → 101 on 238 unseen ladder games (lower in 98% of resamples); 53.8% ± 2.6% of 300 against v9; no difference on the ladder or in a clean replay of 216 ladder games (+0.0001, −0.0011..+0.0013) | v10 |
 | Stockfish adviser on the belief | Both match marks met (section 2); on the ladder own regret 3.77% → 2.95% a move (large errors when 2+ ahead 25 → 5 per 1000 in the first 114 games), no change in results (section 5.5) | v12 |
 | Set-up "triangle" | Removed a hole that cost 13 of v12's 150 Black games (1 point of 13) | v13 |
 | Knight before the d-pawn | No queen given on d4 again; games where the rule fired scored 12 of 15 (10.5 expected) | v14 |
 | Prepared line against a deterministic opponent, as White | 2 of 2 against Knight Vision, 16 of 16 own moves from the table both times (previous record against it: 1 point of 16) | v16 |
 
-"Worked" means the stated evidence, not a ladder gain: from the square-prior change down, no row moved the ladder performance.
+"Worked" means the stated evidence, not a ladder gain: from the square-prior change down, no row moved the ladder result.
 
 ## 4. Closed directions
 
@@ -107,7 +108,7 @@ Idea: the bot loses pieces to attackers it does not see, and its belief understa
 | `blind`: penalty for quiet unseen replies that newly attack a piece | Against v9, four settings | About 46.5% of 785 | Hidden attacks open against it in 8.0% / 6.3% of level positions (short / long range) against 13.2% / 9.5% for v9 |
 | King-rule tolerance: 0.005 against the early default 0.03 (match); 0.01 against the shipped 0 (judge) | Mirror, 240 games; ladder-replay judge, 238 games | 52.3% ± 6.3%: no effect; the judge fails 0.01 (75 kings and 359 pieces against 73 and 367) | |
 | `hang_aversion`: penalty on the belief's expected capture loss | Ladder replay with a clean judge; mirror | A wash (leaves −2.3, wins −1.8 per 1000 level decisions); 45.9% of 61 | First looked like −30–40% piece-losing moves under a judge that shared its blind spot (section 6) |
-| `hang_possible`: what the belief holds possible, not likely | Clean mirror against v10; sparring partner, 120 games each | 49.0% ± 4.1% of 101; 31.2% ± 3.9% against v10's 32.9% ± 4.0%, paired −1.7% ± 4.9% | Hidden threats answered 87% → 93% against 1900+ teams; leaves a piece 7.4 against 12.7 per 1000 |
+| `hang_possible`: what the belief holds possible, not likely | Clean mirror against v10; sparring partner, 120 games each | 49.0% ± 4.1% of 101; 31.2% ± 3.9% against v10's 32.9% ± 4.0%, paired −1.7% ± 4.9% | Hidden threats answered 87% → 93% against strong teams; leaves a piece 7.4 against 12.7 per 1000 |
 | Fading the prior bonus with the standing (`prior_fade`) | Mirror, 160 games (stopped); re-pick from ladder decision tables | 52.8%; pieces lost when ahead 69.2 → 71.4 per 1000 | |
 | Tempering or reweighting the belief | 1858 ladder decisions | Best exponent 0.9: −3.709 against −3.736; best reweighting +0.012 nats | The belief is not overconfident |
 
@@ -186,7 +187,7 @@ Closed: no arm reaches the mark even with free extra time, and doubling the game
 | Policy clone of Knight Vision (deterministic at the time) | 65% overall, 60% at ply 20+ | 59.1% against 54.7% (+4.4, +4.1..+4.7); 53.8% at ply 20+ | Training loss falls while validation loss rises; at the time it was a deterministic search (about 5 s a move), not a policy a network can copy |
 | Opening book from 72k games between strong teams | — | Lines differ by ±20–60 Elo, but the part that carries from one half of the teams to the other has a spread of 13–17 Elo | Worth 10–15 Elo at most |
 | Exact simulation of opponents' openings while they have not seen us | A designed book beats ours by 5 first pieces per 100 | Our openings stay exact after our 3rd own move in 19% (White) / 9% (Black) of cases, after the 5th in 5% / 1%; the search collapsed onto one known queen trap | Window too short |
-| That trap as White (queen to a4 behind c3 or c4) | — | In 677 archived games it took the king quickly from a few teams (Crimson Fog 50%, Next 56%) and never from seven others, among them Foggy Fischer, duck, Knight Vision and Farsight. White's score with it against 1800–1899 teams 62.8% (58.4% without), against 1900–1999 54.3% (52.2%), against 1600–1799 nine points worse | Not a lever |
+| That trap as White (queen to a4 behind c3 or c4) | — | In 677 archived games it took the king quickly from a few teams (Crimson Fog 50%, Next 56%) and never from seven others, among them Foggy Fischer, duck, Knight Vision and Farsight. White's score with it against the middle band of teams 62.8% (58.4% without), against the band above 54.3% (52.2%), against the band below nine points worse | Not a lever |
 | Replaying archived wins as a book over our own observation histories | — | +0.001 to +0.004 of score a game on 17,267 held-out seats (second split: +0.002 to +0.015) | Only Knight Vision repeats itself (0.956 at plies 8–19, 0.993 at 20–39 over 43,660 games), and histories rarely recur past ply 20 |
 | A model of the errors an opponent makes given what it knows, to pick moves that induce them | Offline go/no-go | Held-out log loss 1.909 → 1.855; even with the true board known, picking for induced error raises the opponents' give-away ×1.28 (1.20..1.40), and the plain opponent network does as well (×1.26) | A few centipawns a decision at best |
 | Being less predictable, or hiding more | — | Opponents track our pieces worse (−4.55) than we track theirs (−3.90); Greek Gift is not harder to track than others | Not what separates teams |
@@ -205,7 +206,7 @@ Question: with a corrected set-up, does PPO self-play raise the network-only pol
 
 Reading. The gain of round 1 is real, but "still rising" was decided by two snapshots five updates apart; pooled, the snapshots after the first hour stand at 32.2% ± 1.1% of 1400 games (+159 ± 23 over the start) with a slope of 0 ± 17 Elo an hour. So: about +160 Elo within an hour, then level. With the anchor moving, the policy left the neighbourhood of the imitation policy, kept gaining on every training opponent, and lost against the judge (35.1% ± 1.3% in the first hour, 30.7% ± 1.0% in the last). The network alone stays 110–140 Elo under v10 at 1 s a move. Closed for the ladder: not through the search (2a) and not past it (2b). Each training run was 2.5 h (3.53M and 3.42M games); rented machine 3 h 08 min and 3 h 59 min.
 
-Limits of the closure: training with the search bot in the loop was not tried. And the independent review pointed out that Knight Vision's version 37 moves in a median 0.24 s (its predecessor took about 5 s) and held third place, so a policy that hardly searches can be strong here; what was closed is this set-up.
+Limits of the closure: training with the search bot in the loop was not tried. And the independent review pointed out that Knight Vision's version 37 moves in a median 0.24 s (its predecessor took about 5 s) and stayed among the strongest teams, so a policy that hardly searches can be strong here; what was closed is this set-up.
 
 ### 4.9 Evaluation net (2026-12-01)
 
@@ -224,7 +225,7 @@ Closed in this form: a real static gain that neither self-play nor the judge cre
 
 ### 4.10 Conversion fixes (2026-12-01)
 
-Observation: the bot wins the first piece as often as teams rated 1950–2000 and converts it less often (75.7% against 81–96% in archive games; section 5.4 for what this turned out to be). When ahead, its values saturate (median +0.96), and many piece-losing picks are ties decided by the prior bonus. Marks: when ahead, pieces lost lower than live in 90% of game resamples on the ladder-replay judge, kings no worse, self-play at least 50%. The sparring partner was the test bed because self-play cannot show a leak both sides share: v10 scores 37.6% ± 1.3% of 1200 against it, converts 74.3% where the partner converts 89.1%, and loses material when ahead as on the ladder (11.6 points per 100 moves against 12.8).
+Observation: the bot wins the first piece as often as clearly stronger teams and converts it less often (75.7% against 81–96% in archive games; section 5.4 for what this turned out to be). When ahead, its values saturate (median +0.96), and many piece-losing picks are ties decided by the prior bonus. Marks: when ahead, pieces lost lower than live in 90% of game resamples on the ladder-replay judge, kings no worse, self-play at least 50%. The sparring partner was the test bed because self-play cannot show a leak both sides share: v10 scores 37.6% ± 1.3% of 1200 against it, converts 74.3% where the partner converts 89.1%, and loses material when ahead as on the ladder (11.6 points per 100 moves against 12.8).
 
 | Change | Against the partner (baseline 37.6% ± 1.3) | Elsewhere |
 |---|---|---|
@@ -242,10 +243,10 @@ Runs other than the baseline and the caution run were cut at about 520 games (`s
 
 ### 4.11 King study and the piece-up band (2026-12-02)
 
-Two archive studies on the laptop (`analysis/evalnet-2026-12-01/CONVERSION.md`, scripts in `analysis/target2000-2026-11-28`), each ending a line of thought.
+Two archive studies on the laptop (scripts in `analysis/target2000-2026-11-28` and `analysis/evalnet-2026-12-01`), each ending a line of thought.
 
-- **Greek Gift has no king technique to copy.** Its low rate of hidden checks faced is a material effect. Hidden checks faced per 100 plies when behind 2+ / level / ahead 2+: Greek Gift 4.60 / 0.51 / 0.37, seven teams at 1840–2000 4.2–5.6 / 0.50–0.74 / 0.40–0.73, we 5.11 / 0.95 / 1.46. Greek Gift is behind in 5.5% of its plies, we in 20.6%. Of the 177 kings we lost at once to a hidden check, 152 fell when already 2+ behind.
-- **Conversion is a strength effect, not a leak.** Like for like in our own 888 ladder games, the side with a fresh lead of 2–4 scores, when it is us / when it is the opponent, 80.0% / 74.6% against 1700–1799 teams, 66.8% / 70.5% against 1800–1899, 58.4% / 78.8% against 1900–1999, 46.9% / 95.5% against 2000+. Against the 1900–1999 teams we have the first lead more often (142 to 127) and still score 46%.
+- **Greek Gift has no king technique to copy.** Its low rate of hidden checks faced is a material effect. Hidden checks faced per 100 plies when behind 2+ / level / ahead 2+: Greek Gift 4.60 / 0.51 / 0.37, seven other strong teams 4.2–5.6 / 0.50–0.74 / 0.40–0.73, we 5.11 / 0.95 / 1.46. Greek Gift is behind in 5.5% of its plies, we in 20.6%. Of the 177 kings we lost at once to a hidden check, 152 fell when already 2+ behind.
+- **Conversion is a strength effect, not a leak.** Like for like in our own 888 ladder games, the side with a fresh lead of 2–4 scores, when it is us / when it is the opponent, 80.0% / 74.6% against the lowest of four opponent bands, 66.8% / 70.5% against the second, 58.4% / 78.8% against the third, 46.9% / 95.5% against the top band. Against the third band we have the first lead more often (142 to 127) and still score 46%.
 - **Ruled out by measurement:** refusing free pieces (62.7% taken against 63.4%), draws by repetition while ahead (2.8% of games), king-rule overrides (9 of 52 large errors), belief collapse when ahead (the truth is among the particles in 99.9% of decisions), thinking time.
 - Itemised, the fixable gaps added up to about 5% of score if all were fixed in full, and none could be resolved by a test bed with ±1.3% at 1200 games.
 
@@ -299,7 +300,7 @@ From 13.8k archived games (2026-11-17): 92% of games end with a king left captur
 | Fogbreakers | 20.7 | 61.4 |
 | Preface v2 on the ladder | 11.6 | 24.2 |
 
-About 90% of our lost pieces went to an attacker the bot had not seen, most by moving the piece onto the attacked square. At the fatal move the bot's own value was already about −0.97: the value collapses earlier, when material goes. Material profiles, vision (every team sees 11–15% of the enemy's men), activity and the number of unguarded pieces do not differ between us and the top teams; exposure does. At level material a hidden winning attack by a bishop, rook or queen was open to a 1900+ team in 8.4% of its positions against us and to us in 2.3% against them.
+About 90% of our lost pieces went to an attacker the bot had not seen, most by moving the piece onto the attacked square. At the fatal move the bot's own value was already about −0.97: the value collapses earlier, when material goes. Material profiles, vision (every team sees 11–15% of the enemy's men), activity and the number of unguarded pieces do not differ between us and the top teams; exposure does. At level material a hidden winning attack by a bishop, rook or queen was open to a strong team in 8.4% of its positions against us and to us in 2.3% against them.
 
 ### 5.2 The first piece
 
@@ -314,7 +315,7 @@ Against ladder teams the belief is calibrated on average (true/said 1.10 on othe
 
 ### 5.4 Conversion by strength
 
-Archive games between 1700+ teams (2026-11-10 to 11-20) and v10's 940 ladder games against such teams:
+Archive games between teams above a rating floor (2026-11-10 to 11-20) and v10's 940 ladder games against such teams:
 
 | Team | First a piece up | Score then | Score when the other side is |
 |---|---|---|---|
@@ -331,30 +332,30 @@ This table set off the conversion work of 4.10. The like-for-like comparison of 
 
 Data: every legal move of 19,200 November games and of 2,326 games from 2026-12-02 to 12-04, plus our own v11 and v12 games, valued by Stockfish at depth 8 on the true board (`analysis/train-2026-12-04`). These sets include our own games and are for measuring only.
 
-| Team (rating 2026-12-04) | Own regret a move | Opponents' regret against it | Net a move |
+| Team (in order of net) | Own regret a move | Opponents' regret against it | Net a move |
 |---|---|---|---|
-| Greek Gift 2217 | 2.96% (2.72..3.26) | 3.48% | +0.52% (+0.41..+0.62) |
-| Farsight 2090 | 2.98% | 3.34% | +0.36% |
-| Knight Vision 2071 | 4.67% (4.30..5.05) | 5.00% | +0.33% |
-| Foggy Fischer 2016 | 3.34% | 3.79% | +0.45% |
-| duck 2019 | 3.41% | 3.67% | +0.26% |
-| Team 319 1929 | 2.72% | 2.91% | +0.19% |
-| Preface v11 1867 | 3.76% (3.35..4.15) | 3.82% | +0.07% (−0.08..+0.23) |
+| Greek Gift | 2.96% (2.72..3.26) | 3.48% | +0.52% (+0.41..+0.62) |
+| Foggy Fischer | 3.34% | 3.79% | +0.45% |
+| Farsight | 2.98% | 3.34% | +0.36% |
+| Knight Vision | 4.67% (4.30..5.05) | 5.00% | +0.33% |
+| duck | 3.41% | 3.67% | +0.26% |
+| Team 319 | 2.72% | 2.91% | +0.19% |
+| Preface v11 | 3.76% (3.35..4.15) | 3.82% | +0.07% (−0.08..+0.23) |
 | All moves in the set | 3.42% | | |
 
-- **Rating does not follow a team's own regret** (correlation −0.08 over 30 teams); **it follows the net** (+0.89). About 0.1% of net a move is 60–70 rating points. Knight Vision loses the most of all 30 teams and stayed third because opponents lose still more against it.
+- **Rating does not follow a team's own regret** (correlation −0.08 over 30 teams); **it follows the net** (+0.89). About 0.1% of net a move is 60–70 rating points. Knight Vision loses the most of all 30 teams and stayed among the strongest because opponents lose still more against it.
 - **45% of all regret is a miss**: value just offered by the other side and not collected. 40–53% of a team's regret is forgiven by the reply. A blunder the other side cannot see costs nothing.
-- **v12 on the ruler** (354 of our games: v11 174, v12 180): own regret 3.77% → 2.95%, opponents' against us 3.96% → 3.18%, net +0.20% → +0.23%, difference +0.04% (−0.18..+0.24). The adviser halved the errors that are out of the opponent's sight (34.8 → 18.7 per 1000 moves in the first pass) and left the ones in sight (21.0 → 18.1). Against 1900+ teams our fresh errors fell from 2.34% to 1.88% a move and what we paid for them did not (0.52% → 0.60%). A first pass at 114 games had read the net difference as +0.11% and quiet walk-ins as down to Greek Gift's level; neither held at 180 games.
+- **v12 on the ruler** (354 of our games: v11 174, v12 180): own regret 3.77% → 2.95%, opponents' against us 3.96% → 3.18%, net +0.20% → +0.23%, difference +0.04% (−0.18..+0.24). The adviser halved the errors that are out of the opponent's sight (34.8 → 18.7 per 1000 moves in the first pass) and left the ones in sight (21.0 → 18.1). Against strong teams our fresh errors fell from 2.34% to 1.88% a move and what we paid for them did not (0.52% → 0.60%). A first pass at 114 games had read the net difference as +0.11% and quiet walk-ins as down to Greek Gift's level; neither held at 180 games.
 - **What goes with rating across 30 teams:** fresh errors opponents make against a team +0.67, the share of offers it returns −0.53, the share of its own regret forgiven +0.45, its own regret −0.05. In-sight errors opponents make against a team: +0.76.
-- **Where Greek Gift's edge is.** Whether an error in sight gets taken depends on the exchange, not on who replies: 3–5% are given back when the taker is cheaper than the man taken, 50% when it is dearer and the man is not covered, because the replier cannot check. Greek Gift has the most hidden "mines" open of any team (5.5 a position) and steps on the fewest (7.1 per 1000 moves; the field 10–22; v11 about 14). On captures of a cheaper man with no cover in view it takes 78% of the must-takes and pays 0.134% a move in declined must-takes plus mines stepped on; 2000+ teams 73% and 0.182%; v11 61–66% and about 0.255%; v12 69% and 0.244%. It takes more good captures and steps on fewer bad ones. An earlier reading from seat replays (2026-11-22), "it does not know more than we do, it risks less", is superseded by this.
+- **Where Greek Gift's edge is.** Whether an error in sight gets taken depends on the exchange, not on who replies: 3–5% are given back when the taker is cheaper than the man taken, 50% when it is dearer and the man is not covered, because the replier cannot check. Greek Gift has the most hidden "mines" open of any team (5.5 a position) and steps on the fewest (7.1 per 1000 moves; the field 10–22; v11 about 14). On captures of a cheaper man with no cover in view it takes 78% of the must-takes and pays 0.134% a move in declined must-takes plus mines stepped on; the other top teams 73% and 0.182%; v11 61–66% and about 0.255%; v12 69% and 0.244%. It takes more good captures and steps on fewer bad ones. An earlier reading from seat replays (2026-11-22), "it does not know more than we do, it risks less", is superseded by this.
 
 ### 5.6 Why local mirror matches overstated strength
 
-- v2 had beaten Misty, both language-model opponents and its mirror; its first ladder games read about 1700.
+- v2 had beaten Misty, both language-model opponents and its mirror; its first ladder games showed a much weaker bot than those results suggested.
 - A mirror opponent is a model of ourselves. Against our own bot the chance "my king is attacked now" was understated tenfold (said 3%, true 25%); on the ladder it was calibrated (3.4% against 4%). Mirror play preferred a check weight in the opponent model that made the belief see checks ladder teams do not give.
-- Local opponents do not attack from the fog as strong teams do: a hidden long-range attack cost v9 about 0.05 pieces a game in the mirror and about 0.2 against 1900+ teams.
+- Local opponents do not attack from the fog as strong teams do: a hidden long-range attack cost v9 about 0.05 pieces a game in the mirror and about 0.2 against strong teams.
 - Both sides of a mirror share a leak, so it does not show as a score: conversion was 81% for either side in self-play.
-- Gains shrank on the way out. Hand-written opponent model: +6 points in the mirror, level against v2 and Misty. v10: 53.8% against v9, −22 ± 37 on the ladder. v12: 56.2% against v10 and +5.9 against the sparring partner, −20 (−76..+31) on the ladder.
+- Gains shrank on the way out. Hand-written opponent model: +6 points in the mirror, level against v2 and Misty. v10: 53.8% against v9, −22 ± 37 Elo on the ladder. v12: 56.2% against v10 and +5.9 against the sparring partner, −20 Elo (−76..+31) on the ladder.
 - The sparring partner reproduced the ladder's first-piece profile and material losses when ahead, but it was never calibrated against the ladder with an older ladder version, and like the offline judges it pays for removing errors that ladder opponents do not collect. Ladder opponents take about a third of what a true-board judge says is there.
 
 ### 5.7 Noise floors
@@ -364,7 +365,7 @@ Data: every legal move of 19,200 November games and of 2,326 games from 2026-12-
 - **Clusters.** A booked mirror of 600 pairs over 87 opening lines is about 90 clusters, not 1200 games: ±3.2% clustered against ±2.4% naive.
 - **CPU contention.** With several jobs at once the belief update took 2.3–3.4 s instead of 0.3 s and the search got a panic budget, so settings that save compute looked good (53.8% and 56.6% became 49.2% clean). One match at a time; check belief time and depth mix in the logs before believing a score.
 - **Sparring bed:** ±1.3% at 1200 games; arms cut at about 520 games cannot see effects of 4% or less.
-- **The ladder:** a performance interval is about ±85 at 60 games. v14 stood at 49.2% after 60 games and scored 76% in the next 40; v13 stood at 73.8% after 42 games on a soft schedule and read 62.9% at 124. The displayed rating trails true strength by about 90 games and wanders about ±25 around it (simulated standard deviation 24.9).
+- **The ladder:** the interval of a reading is about ±85 Elo at 60 games. v14 stood at 49.2% after 60 games and scored 76% in the next 40; v13 stood at 73.8% after 42 games on a soft schedule and read 62.9% at 124. The displayed rating trails true strength by about 90 games and wanders about ±25 around it (simulated standard deviation 24.9).
 - **Judges have floors too:** ±0.5 pieces per 1000 on the ladder-replay judge between identical settings; up to 70 Elo between 200-game readings of neighbouring RL snapshots.
 - **Pilots shrink.** The adviser's pilot (about 50 games) showed large errors down 52% and 58%; at full size (758 games, 13,465 decisions) the same arm showed 18% and 16%.
 - **Sampling.** The newest archive shards held 12,000 consecutive games of one pairing; "the latest N games" was a sample of one opponent. Cap games per pair of teams.
@@ -384,7 +385,7 @@ Data: every legal move of 19,200 November games and of 2,326 games from 2026-12-
 
 ## 7. Open leads
 
-Only leads the records name; none has evidence for a step of the size the 2000 goal needed.
+Only leads the records name; none has evidence for a step of the size the project's target needed.
 
 - **Who wins the first piece between plies 10 and 40.** Named as the question to work on if the ladder had run on.
 - **Learning for the belief only**, with the engine doing the calculation: bounded at about a quarter of the adviser's gain per nat of truth weight (4.12). The opponent model concentrates the belief far less when the opponent is ahead (lift on the truth 6–8 against 72–97 at level), estimated at 10–20 Elo at most.
@@ -396,7 +397,7 @@ Only leads the records name; none has evidence for a step of the size the 2000 g
 - **The v17 mechanism**: measure the arena's switching overhead from a preflight log before any use.
 - **Small items**: the repetition rule when ahead (written, never played); the king when ahead (hidden checks faced 1.84 times what the same opponents gave others, about 1% of score).
 
-## Appendix: write-ups by folder
+## Appendix: scripts by folder
 
 | Folder under `analysis/` | Contents |
 |---|---|
@@ -405,9 +406,9 @@ Only leads the records name; none has evidence for a step of the size the 2000 g
 | `leader-2026-11-22`, `spar-2026-11-22`, `openings-2026-11-22`, `eval-sf-2026-11-22` | Greek Gift seat replays, clean piece-loss judge, sparring partner, opening study, Stockfish-fitted evaluation |
 | `induce-2026-11-23`, `calib-2026-11-23`, `clone-2026-11-23`, `crossing-2026-11-23`, `fogvalue-2026-11-23`, `repeat-2026-11-23` | The direction round of 4.3 and 4.7 |
 | `rl-2026-11-24`, `rl-2026-11-25` | RL protocols and results |
-| `target2000-2026-11-28` | Gap analysis, Black set-up, king and piece-up studies |
+| `target2000-2026-11-28` | Analysis of the gap to the stronger teams, Black set-up, king and piece-up studies |
 | `evalnet-2026-12-01` | Evaluation net, conversion work |
-| `scientist-2026-12-03`, `enginebelief-2026-12-03` | Independent review (report in Chinese), Stockfish adviser |
+| `scientist-2026-12-03`, `enginebelief-2026-12-03` | Independent review, Stockfish adviser |
 | `train-2026-12-04` | Truth head, opponent-model age, truth ruler, set-up trap, readings of v12–v14 |
 | `handover-2026-12-08`, `last-2026-12-08` | Prepared lines, v15–v17 |
 

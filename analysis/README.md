@@ -21,7 +21,7 @@ question and date. They are a record, not a toolkit:
 | `clone-2026-11-23`, `repeat-2026-11-23` | Cloning a strong team's choices from its games; opponents that repeat games |
 | `crossing-2026-11-23`, `induce-2026-11-23`, `fogvalue-2026-11-23` | Hidden attacks: who walks into them, who induces them, what the fog is worth |
 | `rl-2026-11-24`, `rl-2026-11-25` | Search-free self-play reinforcement learning, two rounds |
-| `target2000-2026-11-28` | Where the rating gap to 2000 comes from; the set-up as Black |
+| `target2000-2026-11-28` | Where the gap to the stronger teams comes from; the set-up as Black |
 | `evalnet-2026-12-01` | A small network added to the linear evaluation; conversion of a won piece |
 | `longshot-2026-12-02` | The hidden-information game at full size against the sparring partner |
 | `scientist-2026-12-03` | An independent audit of the claims so far |
