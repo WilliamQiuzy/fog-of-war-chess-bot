@@ -1,7 +1,7 @@
 # Fog-of-War Chess Bot ("Preface")
 
 A bot for Fog-of-War chess, written for the bot ladder of MIT 6.7980 in autumn 2026, together with
-the record of how it was built and of what did not work. [中文说明](README.zh-CN.md)
+the record of how it was built and of what did not work.
 
 In Fog-of-War chess a player sees only the squares its own pieces can move to. Nobody is told of a check;
 a side that ends its own move with its king open to capture loses at once. The bot keeps a weighted set of
