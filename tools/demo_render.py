@@ -1,7 +1,7 @@
 """Draws a game recorded by tools/demo_record.py: the true board, what one bot saw, and what it believed.
 
-    python tools/demo_render.py runs/demo/game.json --hero white --out docs/demo/game.gif
-                                [--still docs/demo/game.png --at 14] [--seconds 1.3]
+    python tools/demo_render.py runs/demo/game.json --hero white --out docs/demonstrations/game.gif
+                                [--still docs/demonstrations/game.png --at 14] [--seconds 1.3]
 
 One picture per decision of the chosen side ("hero"), all three boards at the same instant, the moment before
 its move:

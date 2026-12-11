@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Packages ladder version 16 from this tree and the files in models/v16: the same options, models and
-# table as the bot that played (docs/REPRODUCE.md says which entries of the ZIP differ from it, and why).
+# table as the bot that played (docs/REPRODUCIBILITY.md says which entries of the ZIP differ from it, and why).
 #   tools/package_v16.sh [OUT.zip] [extra arguments for sprint.box.package_bot, e.g. --check]
 # A relative OUT is taken from the repository root.
 # Needs: starter/ and third_party/stockfish-16/ (python tools/fetch_deps.py all) and the packages in requirements.txt.

@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this software or its experimental record, please cite it as below."
+type: software
+title: "Belief-State Search with Learned Priors for Fog-of-War Chess"
+abstract: >-
+  Source code, trained models and experimental record of a Fog-of-War chess agent developed for the
+  course ladder of MIT 6.7980 (autumn 2026): a particle-filter belief over candidate positions, a learned
+  opponent model, determinised alpha-beta search with a fitted linear evaluation, and a record of the
+  approaches that were evaluated and rejected.
+authors:
+  - family-names: "Qiu"
+    given-names: "Ziyue"
+repository-code: "https://github.com/WilliamQiuzy/fog-of-war-chess-bot"
+license: MIT
+version: "ladder-v16"
+date-released: "2026-12-10"
+keywords:
+  - "Fog-of-War chess"
+  - "imperfect-information games"
+  - "belief-state search"
+  - "particle filter"
+  - "opponent modelling"
